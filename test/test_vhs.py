@@ -23,11 +23,8 @@ def setup_logging():
 
 @pytest.fixture(scope="session")
 def auth():
-    if "VHS_TEST_GH_LOGIN" in os.environ and "VHS_TEST_GH_PASS" in os.environ:
-        return github.Auth.Login(
-            os.environ["VHS_TEST_GH_LOGIN"].strip(),
-            os.environ["VHS_TEST_GH_PASS"].strip(),
-        )
+    if token := os.environ.get("GITHUB_TOKEN", "").strip():
+        return github.Auth.Token(token)
     return None
 
 

@@ -46,6 +46,8 @@ jobs:
           path: ""
       - name: Test package
         if: ${{ matrix.type == 'test' }}
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
           poe ci
       # Lint
