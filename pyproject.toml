@@ -63,6 +63,10 @@ fallback_version = "0.0.0"
 cache-keys = [{ file = "pyproject.toml" }, { git = { commit = true, tags = true } }]
 add-bounds = "major"
 
+# Docs build on 3.13+ only, so Sphinx may drop 3.12 before the package does.
+[tool.uv.dependency-groups.doc]
+requires-python = ">=3.13"
+
 [tool.ruff]
 # The team's policy is in ruff.base.toml. Rules added to `extend-select` or
 # `ignore` here stack on it; any other setting replaces the base's value.
