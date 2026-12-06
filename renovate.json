@@ -1,0 +1,88 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:best-practices",
+    ":enablePreCommit",
+    ":disableRateLimiting",
+    "group:allNonMajor"
+  ],
+  "timezone": "UTC",
+  "schedule": ["* * * * 1"],
+  "lockFileMaintenance": {
+    "enabled": true,
+    "schedule": ["* 2 * * 1-5"],
+    "automerge": true,
+    "addLabels": ["automerge"]
+  },
+  "osvVulnerabilityAlerts": true,
+  "labels": ["dependencies"],
+  "rangeStrategy": "pin",
+  "packageRules": [
+    {
+      "description": "30-day cooldown on every datasource; placed after the presets so it also overrides their shorter ages.",
+      "matchPackageNames": ["*"],
+      "minimumReleaseAge": "30 days"
+    },
+    {
+      "description": "The Python minor is pinned in .python-version, requires-python, workflows and tox together; bump it by hand.",
+      "matchManagers": ["pyenv"],
+      "enabled": false
+    },
+    {
+      "description": "requires-python is the oldest supported Python; pinning it would turn `>=3.12` into an exact interpreter version.",
+      "matchManagers": ["pep621"],
+      "matchDepTypes": ["requires-python"],
+      "enabled": false
+    },
+    {
+      "description": "Python versions in workflows move with the Python minor, which is bumped by hand.",
+      "matchManagers": ["github-actions"],
+      "matchDepNames": ["python"],
+      "enabled": false
+    },
+    {
+      "description": "A build backend floor (`setuptools>=68`) is not a version in use: it is not in uv.lock and is installed fresh per build. A floor stays as written.",
+      "matchManagers": ["pep621"],
+      "matchDepTypes": ["build-system.requires"],
+      "rangeStrategy": "replace"
+    },
+    {
+      "description": "Runtime deps: widen the bounded range to admit a new major instead of replacing it, so the previous major stays supported.",
+      "matchManagers": ["pep621"],
+      "matchDepTypes": ["project.dependencies", "project.optional-dependencies"],
+      "rangeStrategy": "widen"
+    },
+    {
+      "description": "Digest updates (pinned GitHub Actions) join the group:allNonMajor PR.",
+      "matchUpdateTypes": ["digest"],
+      "groupName": "all non-major dependencies",
+      "groupSlug": "all-minor-patch"
+    },
+    {
+      "description": "Dev tools (Python dependency groups, GitHub Actions): one PR, auto-merged when CI is green. Majors stay out of the group and are not auto-merged.",
+      "matchManagers": ["pep621", "github-actions"],
+      "matchDepTypes": ["dependency-groups", "action"],
+      "matchUpdateTypes": ["minor", "patch", "digest", "pin", "pinDigest"],
+      "groupName": "dev tools",
+      "automerge": true,
+      "addLabels": ["automerge"]
+    },
+    {
+      "description": "Linters, type checkers and hook runners get their own auto-merged PR: a release that flags new findings fails only this PR and holds back no other dev tool.",
+      "matchDatasources": ["pypi"],
+      "matchPackageNames": ["prek", "ruff", "ty"],
+      "matchUpdateTypes": ["minor", "patch", "digest", "pin", "pinDigest"],
+      "groupName": "linters",
+      "automerge": true,
+      "addLabels": ["automerge"]
+    },
+    {
+      "description": "Same linters group for pre-commit hooks.",
+      "matchManagers": ["pre-commit"],
+      "matchUpdateTypes": ["minor", "patch", "digest", "pin", "pinDigest"],
+      "groupName": "linters",
+      "automerge": true,
+      "addLabels": ["automerge"]
+    }
+  ]
+}

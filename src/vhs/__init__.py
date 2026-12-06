@@ -92,6 +92,7 @@ import sys
 import tempfile
 import time
 import typing as _t
+from importlib.metadata import version as _dist_version
 
 import github
 import github.GitReleaseAsset
@@ -102,7 +103,7 @@ import urllib3
 
 _logger = logging.getLogger("vhs")
 
-from vhs._version import *  # noqa: F403
+__version__ = version = _dist_version("vhs")
 
 __all__ = [
     "DefaultProgressReporter",
@@ -110,11 +111,12 @@ __all__ = [
     "Vhs",
     "VhsError",
     "VhsRunError",
+    "default_cache_path",
     "resolve",
 ]
 
 
-_PathLike = _t.Union[str, os.PathLike[str]]
+_PathLike = str | os.PathLike[str]
 
 
 class VhsError(Exception):
@@ -168,8 +170,8 @@ class Vhs:
         _vhs_path: pathlib.Path,
         _path: str,
         _quiet: bool = True,
-        _env: _t.Optional[_t.Dict[str, str]] = None,
-        _cwd: _t.Optional[_PathLike] = None,
+        _env: dict[str, str] | None = None,
+        _cwd: _PathLike | None = None,
     ):
         self._vhs_path = _vhs_path
         self._path = _path
@@ -180,11 +182,11 @@ class Vhs:
     def run(
         self,
         input_path: _PathLike,
-        output_path: _t.Optional[_PathLike] = None,
+        output_path: _PathLike | None = None,
         *,
-        quiet: _t.Optional[bool] = True,
-        env: _t.Optional[_t.Dict[str, str]] = None,
-        cwd: _t.Optional[_PathLike] = None,
+        quiet: bool | None = True,
+        env: dict[str, str] | None = None,
+        cwd: _PathLike | None = None,
     ):
         """
         Renter the given VHS file.
@@ -219,7 +221,7 @@ class Vhs:
         if cwd is None:
             cwd = self._cwd
 
-        args: _t.List[_t.Union[str, _PathLike]] = [self._vhs_path]
+        args: list[str | _PathLike] = [self._vhs_path]
         capture_output = False
         if quiet:
             args += ["-q"]
@@ -248,11 +250,11 @@ class Vhs:
     def run_inline(
         self,
         input_text: str,
-        output_path: _t.Optional[_PathLike] = None,
+        output_path: _PathLike | None = None,
         *,
-        quiet: _t.Optional[bool] = True,
-        env: _t.Optional[_t.Dict[str, str]] = None,
-        cwd: _t.Optional[_PathLike] = None,
+        quiet: bool | None = True,
+        env: dict[str, str] | None = None,
+        cwd: _PathLike | None = None,
     ):
         """
         Like :meth:`~Vhs.run`, but accepts tape contents rather than a file.
@@ -331,7 +333,7 @@ class DefaultProgressReporter(ProgressReporter):
 
     _prev_len = 0
 
-    def __init__(self, stream: _t.Optional[_t.TextIO] = None):
+    def __init__(self, stream: _t.TextIO | None = None):
         self.stream = stream or sys.stderr
 
     def progress(self, desc: str, dl_size: int, total_size: int, speed: float, /):
@@ -367,6 +369,9 @@ class DefaultProgressReporter(ProgressReporter):
         self.stream.flush()
 
 
+_NULL_REPORTER = ProgressReporter()
+
+
 def resolve(
     *,
     version: str | None = None,
@@ -375,16 +380,16 @@ def resolve(
     ffmpeg_version: str | None = None,
     ffmpeg_min_version: str | None = None,
     ffmpeg_max_version: str | None = None,
-    cache_path: _t.Optional[_PathLike] = None,
+    cache_path: _PathLike | None = None,
     quiet: bool = True,
-    env: _t.Optional[_t.Dict[str, str]] = None,
-    cwd: _t.Optional[_PathLike] = None,
+    env: dict[str, str] | None = None,
+    cwd: _PathLike | None = None,
     install: bool = True,
-    reporter: ProgressReporter = ProgressReporter(),
+    reporter: ProgressReporter = _NULL_REPORTER,
     timeout: int = 15,
-    retry: _t.Optional[urllib3.Retry] = None,
+    retry: urllib3.Retry | None = None,
     auth: github.Auth.Auth | None = None,
-) -> "Vhs":
+) -> Vhs:
     """
     Find system VHS and ffmpeg installations, or download them from GitHub.
 
@@ -507,7 +512,7 @@ def default_cache_path() -> pathlib.Path:
     return pathlib.Path(cache_home) / "python-vhs"
 
 
-def _get_path(env: _t.Optional[_t.Dict[str, str]]) -> str:
+def _get_path(env: dict[str, str] | None) -> str:
     path = (env or {}).get("PATH", None)
     if path is None:
         path = os.environ.get("PATH", None)
@@ -527,7 +532,7 @@ _DEFAULT_MAX_VERSION = "3.0.0"
 _VERSION_RE = re.compile(r"\d+(?:\.\d+)*")
 
 
-def _version_tuple(version: str) -> _t.Tuple[int, ...]:
+def _version_tuple(version: str) -> tuple[int, ...]:
     parts = [int(c) for c in version.split(".")]
     # So that 8.1 == 8.1.0.
     while parts and parts[-1] == 0:
@@ -624,7 +629,7 @@ class _Tool:
     label: str
     repo: str
     asset_re: re.Pattern[str]
-    version_args: _t.Tuple[str, ...]
+    version_args: tuple[str, ...]
     version_re: re.Pattern[str]
     bin_subdir: str
     install_url: str
@@ -661,7 +666,7 @@ _FFMPEG = _Tool(
 
 def _check_version(
     tool: _Tool, spec: _VersionSpec, bin_path: _PathLike
-) -> _t.Tuple[bool, _t.Optional[str]]:
+) -> tuple[bool, str | None]:
     try:
         _logger.debug("checking version of %a", bin_path)
         output = subprocess.check_output([bin_path, *tool.version_args]).decode()
@@ -697,7 +702,7 @@ def _install_hint(tool: _Tool, action: str | None) -> str:
 
 def _find_system(
     tool: _Tool, spec: _VersionSpec, path: str
-) -> _t.Tuple[pathlib.Path | None, str]:
+) -> tuple[pathlib.Path | None, str]:
     bin_path = shutil.which(tool.name, path=path)
     if not bin_path:
         return None, (
@@ -726,7 +731,7 @@ def _get_releases(repo: github.Repository.Repository):
 
 def _find_release_asset(
     api: github.Github, tool: _Tool, spec: _VersionSpec
-) -> _t.Tuple[str, github.GitReleaseAsset.GitReleaseAsset]:
+) -> tuple[str, github.GitReleaseAsset.GitReleaseAsset]:
     best = None
     for release in _get_releases(_get_repo(api, tool.repo)):
         if release.draft or release.prerelease:
@@ -935,7 +940,7 @@ def _find_cached_or_install(
     return _install(tool, spec, api, timeout, retry, cache_path, reporter)
 
 
-def _prepare_cache(cache_path: _t.Optional[_PathLike]) -> pathlib.Path:
+def _prepare_cache(cache_path: _PathLike | None) -> pathlib.Path:
     try:
         if cache_path is None:
             cache_path = default_cache_path()
@@ -953,14 +958,14 @@ def _prepare_cache(cache_path: _t.Optional[_PathLike]) -> pathlib.Path:
 def _check_and_install(
     vhs_spec: _VersionSpec,
     ffmpeg_spec: _VersionSpec,
-    cache_path: _t.Optional[_PathLike],
+    cache_path: _PathLike | None,
     path: str,
     install: bool,
     reporter: ProgressReporter,
     timeout: int,
     retry: urllib3.Retry,
     auth: github.Auth.Auth | None,
-) -> _t.Tuple[pathlib.Path, str]:
+) -> tuple[pathlib.Path, str]:
     # Pre-installed binaries are only used as a pair, so that a downloaded VHS
     # always runs with the downloaded ffmpeg, which has every codec VHS needs.
     vhs_path, problem = _find_system(_VHS, vhs_spec, path)

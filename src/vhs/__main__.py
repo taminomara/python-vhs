@@ -15,6 +15,7 @@ def _main():
             **os.environ,
             "PATH": runner._path,
         },
+        check=False,
     )
     sys.exit(res.returncode)
 

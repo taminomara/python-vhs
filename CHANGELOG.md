@@ -34,6 +34,10 @@
 - Fixed downloads ignoring the `retry` policy.
 - Fixed `resolve` raising `OSError` instead of `VhsError` when the cache directory can't
   be created.
+- Removed `vhs.version_tuple`, `vhs.__version_tuple__`, `vhs.commit_id` and
+  `vhs.__commit_id__`. `vhs.__version__` and `vhs.version` remain.
+- `default_cache_path` is now in `vhs.__all__`.
+- Added Python 3.15 support.
 
 ## [1.1.2] - 2026-05-12
 

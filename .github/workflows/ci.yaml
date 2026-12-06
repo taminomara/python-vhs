@@ -10,9 +10,34 @@ on:
       - main
 
 jobs:
-  # Runs main tests for the package.
-  #
-  # Runs on all events except when closing a pull request.
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Install UV
+        uses: astral-sh/setup-uv@v7
+      - name: Check code style
+        run: |
+          uv run --frozen tox -e lint -- --color=always
+
+  type:
+    name: Type check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Install UV
+        uses: astral-sh/setup-uv@v7
+      - name: Check types
+        run: |
+          uv run --frozen tox -e type,type-runtime -- --color=always
+
   test:
     name: Test package
     strategy:
@@ -21,12 +46,6 @@ jobs:
         os:
           - ubuntu-latest
           - macos-latest
-        type:
-          - test
-        include:
-          - os: ubuntu-latest
-            python-version: "3.13"
-            type: code style
     runs-on: ${{ matrix.os }}
     steps:
       - name: Checkout source
@@ -35,26 +54,19 @@ jobs:
           fetch-depth: 0
       - name: Install UV
         uses: astral-sh/setup-uv@v7
-      - name: Install dependencies
-        run: |
-          uv tool install poethepoet
-      # Tests
       - name: Install VHS
-        if: ${{ matrix.type == 'test' && matrix.os == 'macos-latest' }}
+        if: ${{ matrix.os == 'macos-latest' }}
         uses: charmbracelet/vhs-action@v2
         with:
           path: ""
       - name: Test package
-        if: ${{ matrix.type == 'test' }}
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
-          poe ci
-      # Lint
-      - name: Check code style
-        if: ${{ matrix.type == 'code style' }}
+          uv run --frozen tox p --skip-env '^(lint|type|type-runtime)$' -- --color=yes
+      - name: Report coverage
         run: |
-          poe lint --color always
+          uv run --frozen coverage report
 
   # Builds python packages.
   #
@@ -102,6 +114,8 @@ jobs:
   publish_to_pypi:
     name: Publish package to PyPi
     needs:
+      - lint
+      - type
       - test
       - build
     if: ${{ github.event_name == 'push' && startsWith(github.event.ref, 'refs/tags') }}

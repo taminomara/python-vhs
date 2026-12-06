@@ -1,86 +1,63 @@
 # Contributing to Python VHS
 
-## Set up your environment
+## Development
 
-We use [`uv`] and [`poe`] to run tasks, but it is possible to use pure pip as well.
+This repo uses [`uv`](https://docs.astral.sh/uv/) for dependency management,
+[`tox`](https://tox.wiki/) (via `tox-uv`) for the test matrix, and
+[`prek`](https://github.com/j178/prek) (a pre-commit-compatible runner) for
+linting. [`poe`](https://poethepoet.natn.io/) is an optional task wrapper.
+Install `uv` first, then:
 
-[`uv`]: https://docs.astral.sh/uv/
-[`poe`]: https://poethepoet.natn.io/index.html
+```sh
+# Install / sync the dev environment; commit the uv.lock it writes
+uv sync
 
-### Using pip
+# Run the hooks on every commit
+uv run prek install
 
-1. Create a virtual environment with python `3.13` or newer
-   (some of dev tools don't work with older pythons).
+# Lint (ruff + standard hygiene hooks)
+uv run poe lint     # or: uv run tox -e lint
 
-2. Make sure your pip is up to date:
+# Type check (ty)
+uv run poe type     # or: uv run tox -e type,type-runtime
 
-   ```shell
-   pip install -U pip
-   ```
+# Tests on Python 3.15 with combined coverage
+uv run poe test     # or: uv run tox -e coverage-clean,3.15,coverage-combine
 
-2. Install Python VHS in development mode, and install dev dependencies:
+# Full Python matrix + lint + type + coverage combine
+uv run poe test-all # or: uv run tox p
 
-   ```shell
-   pip install -e . --group dev
-   ```
+# Extra args go to pytest
+uv run poe test -k test_system_vhs -v
+uv run poe test-all -x --lf
 
-3. Install pre-commit hooks:
-
-   ```shell
-   prek install
-   ```
-
-4. [Install `poe`], either globally or in virtual environment:
-
-   ```shell
-   pip install poethepoet
-   ```
-
-[Install `poe`]: https://poethepoet.natn.io/installation.html
-
-### Using uv
-
-1. Sync your virtual environment:
-
-   ```shell
-   uv sync
-   ```
-
-2. Install pre-commit hooks:
-
-   ```shell
-   uv run prek install
-   ```
-
-3. [Install `poe`] if you don't have it already:
-
-   ```shell
-   uv tool install poethepoet
-   ```
-
-
-## Run commands
-
-We use `poe` for most of the tasks:
-
-```shell
-poe lint  # Lint and fix code style.
-poe test  # Run tests.
-poe test-all  # Run tests for all pythons.
+# Full matrix, then serve the HTML coverage report on localhost:8081
+uv run poe cov-report
 ```
 
-You can see all commands in `poe`'s help:
+Extra args to poe `test` / `test-all` reach pytest through `PYTEST_ADDOPTS`. With
+tox, pass them as posargs: `uv run tox -e 3.15 -- -k test_system_vhs`.
 
-```shell
-poe --help
+Tests that download VHS or ffmpeg call the GitHub API, which rate-limits
+anonymous clients. Set `GITHUB_TOKEN` to a token of yours to lift the limit.
+
+Gotcha: prek skips untracked files. Track them first using `git add -N`.
+
+## Docs
+
+```sh
+uv run poe doc        # Build HTML into docs/build/html.
+uv run poe doc-watch  # Run sphinx-autobuild.
 ```
 
+## Release process
 
-## Build docs
+1. Make sure `## [Unreleased]` in `CHANGELOG.md` lists every change.
+2. Run `uv run poe release` with the version (`1.2.0`) or the part to bump
+   (`auto`, `major`, `minor`, `patch`; add `--rc` and the like for a
+   pre-release). cl-keeper turns the unreleased section into a release, then
+   pauses for review before it commits it and creates the `vX.Y.Z` tag.
+3. Push the commit and the tag: `git push --follow-tags`.
 
-To build docs, use `poe` commands:
-
-```shell
-poe doc  # Build HTML.
-poe doc-watch  # Run sphinx-autobuild.
-```
+The tag's CI run tests the package, publishes it to PyPI and creates the GitHub
+release with the changelog text.

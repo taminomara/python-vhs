@@ -1,5 +1,3 @@
-# pyright: reportPrivateUsage=false
-
 import functools
 import io
 import logging
@@ -19,8 +17,8 @@ import urllib3
 
 import vhs
 
-vhs._get_repo = functools.lru_cache()(vhs._get_repo)
-vhs._get_releases = functools.lru_cache()(vhs._get_releases)
+vhs._get_repo = functools.lru_cache()(vhs._get_repo)  # ty: ignore[invalid-assignment]
+vhs._get_releases = functools.lru_cache()(vhs._get_releases)  # ty: ignore[invalid-assignment]
 
 
 @pytest.fixture(scope="session", autouse=True)
@@ -174,15 +172,19 @@ def test_system_pair_unusable(tmp_path, ffmpeg_version, kwargs):
             "1.0.0",
             "8.1.4",
             {},
-            r"^you have VHS 1\.0\.0, but a version between 2\.0\.0 and 3\.0\.0 "
-            r"is required; ",
+            (
+                r"^you have VHS 1\.0\.0, but a version between 2\.0\.0 and 3\.0\.0 "
+                r"is required; "
+            ),
         ),
         (
             "3.1.0",
             "8.1.4",
             {},
-            r"^you have VHS 3\.1\.0, but a version between 2\.0\.0 and 3\.0\.0 "
-            r"is required; see installation instructions",
+            (
+                r"^you have VHS 3\.1\.0, but a version between 2\.0\.0 and 3\.0\.0 "
+                r"is required; see installation instructions"
+            ),
         ),
         ("2.0.0", None, {}, r"^ffmpeg is not installed on your system; "),
         (
@@ -271,8 +273,10 @@ def test_unusable_cache_path(tmp_path, monkeypatch, cause):
     [
         (
             "echo 'vhs version v1.0.0'",
-            r"^vhs install failed: downloaded binary has version 1\.0\.0, "
-            r"but a version between 2\.0\.0 and 3\.0\.0 is required$",
+            (
+                r"^vhs install failed: downloaded binary has version 1\.0\.0, "
+                r"but a version between 2\.0\.0 and 3\.0\.0 is required$"
+            ),
         ),
         ("exit 1", r"^vhs install failed: downloaded binary doesn't run$"),
     ],
@@ -422,7 +426,7 @@ def test_find_release_asset(monkeypatch, tool, releases, spec, expected):
     monkeypatch.setattr(vhs, "_get_repo", lambda api, name: None)
     monkeypatch.setattr(vhs, "_get_releases", lambda repo: releases)
 
-    _, asset = vhs._find_release_asset(None, tool, vhs._VersionSpec(**spec))
+    _, asset = vhs._find_release_asset(None, tool, vhs._VersionSpec(**spec))  # ty: ignore[invalid-argument-type]
 
     assert asset.name == expected
 
@@ -436,7 +440,7 @@ def test_find_release_asset_none_matching(monkeypatch):
         vhs.VhsError,
         match=r"unable to find ffmpeg release for a version between 8\.2 and 9\.1",
     ):
-        vhs._find_release_asset(None, vhs._FFMPEG, spec)
+        vhs._find_release_asset(None, vhs._FFMPEG, spec)  # ty: ignore[invalid-argument-type]
 
 
 def test_download_uses_retry(tmp_path, monkeypatch):
@@ -457,7 +461,7 @@ def test_download_uses_retry(tmp_path, monkeypatch):
     monkeypatch.setattr(requests.adapters.HTTPAdapter, "send", send)
 
     retry = urllib3.Retry(3)
-    vhs._download_asset(asset, tmp_path, "vhs", 15, retry, vhs.ProgressReporter())
+    vhs._download_asset(asset, tmp_path, "vhs", 15, retry, vhs.ProgressReporter())  # ty: ignore[invalid-argument-type]
 
     assert used_retries == [retry]
     assert (tmp_path / asset.name).read_bytes() == b"data"

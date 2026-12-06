@@ -1,7 +1,7 @@
 [pytest]
 minversion = "9.0"
 addopts = ["--strict-markers", "-p no:doctest"]
-testpaths = ["test", "vhs", "docs"]
+testpaths = ["test", "src", "docs"]
 markers = [
     "linux: test runs only on linux runners",
     "darwin: test runs only on darwin runners",
