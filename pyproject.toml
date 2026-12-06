@@ -34,15 +34,15 @@ dev = [
     "pytest-cov==7.1.0",
     "ruff==0.17.4",
     "sybil==10.1.0",
-    "tox==4.65.0",
-    "tox-uv==1.36.1",
+    "tox==4.67.12",
+    "tox-uv==1.37.5",
     { include-group = "type" },
 ]
 # tox's type-runtime env: ty with the runtime deps alone.
 type = ["ty==1.2.0"]
 doc = [
     "furo==2025.12.19",
-    "sphinx==9.1.0",
+    "sphinx==9.2.0",
     "sphinx-autobuild==2025.8.25",
     "sphinx_design==0.7.0",
     "sybil==10.1.0",
@@ -62,6 +62,10 @@ fallback_version = "0.0.0"
 [tool.uv]
 cache-keys = [{ file = "pyproject.toml" }, { git = { commit = true, tags = true } }]
 add-bounds = "major"
+
+# Docs build on 3.13+ only, so Sphinx may drop 3.12 before the package does.
+[tool.uv.dependency-groups.doc]
+requires-python = ">=3.13"
 
 [tool.ruff]
 # The team's policy is in ruff.base.toml. Rules added to `extend-select` or
