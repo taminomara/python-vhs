@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-06
+
 ### Breaking
 
 - VHS 2.x is now required (at least 2.0.0 and below 3.0.0).
@@ -101,5 +103,6 @@
 [1.1.0]: https://github.com/taminomara/python-vhs/compare/v1.0.0-post1...v1.1.0
 [1.1.1]: https://github.com/taminomara/python-vhs/compare/v1.1.0...v1.1.1
 [1.1.2]: https://github.com/taminomara/python-vhs/compare/v1.1.1...v1.1.2
+[2.0.0]: https://github.com/taminomara/python-vhs/compare/v1.1.2...v2.0.0
 [svg fork]: https://github.com/agentstation/vhs/
-[unreleased]: https://github.com/taminomara/python-vhs/compare/v1.1.2...HEAD
+[unreleased]: https://github.com/taminomara/python-vhs/compare/v2.0.0...HEAD
