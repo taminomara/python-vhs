@@ -56,7 +56,7 @@ jobs:
         uses: astral-sh/setup-uv@v7
       - name: Install VHS
         if: ${{ matrix.os == 'macos-latest' }}
-        uses: charmbracelet/vhs-action@v2
+        uses: charmbracelet/vhs-action@0aaf74bab0f8f2acdeb31659800925cce8923073 # v3
         with:
           path: ""
       - name: Test package
