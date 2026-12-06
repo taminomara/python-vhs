@@ -19,7 +19,7 @@ jobs:
         with:
           fetch-depth: 0
       - name: Install UV
-        uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
+        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
       - name: Check code style
         run: |
           uv run --frozen tox -e lint -- --color=always
@@ -33,7 +33,7 @@ jobs:
         with:
           fetch-depth: 0
       - name: Install UV
-        uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
+        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
       - name: Check types
         run: |
           uv run --frozen tox -e type,type-runtime -- --color=always
@@ -53,10 +53,10 @@ jobs:
         with:
           fetch-depth: 0
       - name: Install UV
-        uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
+        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
       - name: Install VHS
         if: ${{ matrix.os == 'macos-latest' }}
-        uses: charmbracelet/vhs-action@49a6123f445f6678ccd64b996188219acd36468a # v2.1.2
+        uses: charmbracelet/vhs-action@0aaf74bab0f8f2acdeb31659800925cce8923073 # v3
         with:
           path: ""
       - name: Test package
@@ -98,7 +98,7 @@ jobs:
         with:
           version: ${{ github.ref }}
       - name: Install UV
-        uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
+        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
       - name: Build project
         run: |
           uv build

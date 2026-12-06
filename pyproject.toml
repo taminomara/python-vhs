@@ -29,17 +29,17 @@ Changelog = "https://github.com/taminomara/python-vhs/blob/main/CHANGELOG.md"
 [dependency-groups]
 dev = [
     "poethepoet==0.49.0",
-    "prek==0.5.9",
+    "prek==0.5.10",
     "pytest==9.2.0",
     "pytest-cov==7.1.0",
-    "ruff==0.17.3",
+    "ruff==0.17.4",
     "sybil==10.1.0",
     "tox==4.67.12",
     "tox-uv==1.37.5",
     { include-group = "type" },
 ]
 # tox's type-runtime env: ty with the runtime deps alone.
-type = ["ty==0.0.96"]
+type = ["ty==1.2.0"]
 doc = [
     "furo==2025.12.19",
     "sphinx==9.2.0",
