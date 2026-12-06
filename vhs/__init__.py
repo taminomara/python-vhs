@@ -367,7 +367,7 @@ class DefaultProgressReporter(ProgressReporter):
 
 def resolve(
     *,
-    min_version: str = "0.5.0",
+    min_version: str = "2.0.0",
     max_version: str | None = None,
     cache_path: _t.Optional[_PathLike] = None,
     quiet: bool = True,
@@ -378,7 +378,6 @@ def resolve(
     timeout: int = 15,
     retry: _t.Optional[urllib3.Retry] = None,
     auth: github.Auth.Auth | None = None,
-    repo: str = "charmbracelet/vhs",
 ) -> "Vhs":
     """
     Find a system VHS installation or download VHS from GitHub.
@@ -393,7 +392,8 @@ def resolve(
     :param cache_path:
         path where VHS binaries should be downloaded to.
     :param min_version:
-        minimal VHS version required.
+        minimal VHS version required. VHS before 2.0.0 also needs ``ttyd``,
+        which is not installed automatically.
     :param max_version:
         maximal VHS version required. Version is not limited is `None`.
     :param quiet:
@@ -417,11 +417,6 @@ def resolve(
     :param auth:
         authentication method for downloading releases from GitHub.
         If set to `None`, requests to GitHub's API will be rate limited.
-    :param repo:
-        where to download VHS from. Default is the official installation. You may use
-        this option to switch to a fork with support for `SVG output`__.
-
-        __ https://github.com/agentstation/vhs/
     :return:
         resolved VHS installation.
     :raises VhsError:
@@ -452,7 +447,6 @@ def resolve(
             timeout,
             retry,
             auth,
-            repo,
         )
     finally:
         reporter.finish(*sys.exc_info())
@@ -657,7 +651,6 @@ def _install_vhs(
     retry: urllib3.Retry,
     bin_path: pathlib.Path,
     reporter: ProgressReporter,
-    repo: str,
 ):
     filter = lambda name: name.lower().endswith("linux_x86_64.tar.gz")
 
@@ -672,7 +665,7 @@ def _install_vhs(
                 timeout,
                 retry,
                 "vhs",
-                repo,
+                "charmbracelet/vhs",
                 tmp_dir,
                 filter,
                 reporter,
@@ -704,44 +697,6 @@ def _install_vhs(
             dst.chmod(dst.stat().st_mode | stat.S_IEXEC)
         except Exception as e:
             raise VhsError(f"vhs install failed: {e}")
-
-
-def _install_ttyd(
-    api: github.Github,
-    timeout: int,
-    retry: urllib3.Retry,
-    bin_path: pathlib.Path,
-    reporter: ProgressReporter,
-):
-    filter = lambda name: name.endswith("x86_64")
-
-    with tempfile.TemporaryDirectory() as tmp_dir_s:
-        tmp_dir = pathlib.Path(tmp_dir_s)
-
-        try:
-            tmp_file = _download_release(
-                None,
-                None,
-                api,
-                timeout,
-                retry,
-                "ttyd",
-                "tsl0922/ttyd",
-                tmp_dir,
-                filter,
-                reporter,
-            )
-
-            reporter.progress("processing ttyd", 0, 0, 0)
-
-            dst = bin_path / "ttyd"
-
-            _logger.debug("copying %s -> %s", tmp_file, dst)
-
-            os.replace(tmp_file, dst)
-            dst.chmod(dst.stat().st_mode | stat.S_IEXEC)
-        except Exception as e:
-            raise VhsError(f"ttyd install failed: {e}") from e
 
 
 def _install_ffmpeg(
@@ -806,7 +761,6 @@ def _check_and_install(
     timeout: int,
     retry: urllib3.Retry,
     auth: github.Auth.Auth | None,
-    repo: str,
 ) -> _t.Tuple[pathlib.Path, str]:
     if min_version.startswith("v"):
         min_version = min_version[1:]
@@ -865,12 +819,6 @@ def _check_and_install(
 
     bin_path.mkdir(parents=True, exist_ok=True)
 
-    if not (bin_path / "ttyd").exists():
-        _logger.debug("downloading ttyd")
-        _install_ttyd(api, timeout, retry, bin_path, reporter)
-    else:
-        _logger.debug("using cached ttyd")
-
     if not (bin_path / "ffmpeg").exists():
         _logger.debug("downloading ffmpeg")
         _install_ffmpeg(api, timeout, retry, bin_path, reporter)
@@ -889,9 +837,7 @@ def _check_and_install(
             _logger.debug("using cached vhs")
             return vhs_path, path
 
-    _install_vhs(
-        min_version, max_version, api, timeout, retry, bin_path, reporter, repo
-    )
+    _install_vhs(min_version, max_version, api, timeout, retry, bin_path, reporter)
 
     can_use_cached_vhs, _ = _check_version(min_version, max_version, vhs_path)
     if not can_use_cached_vhs:

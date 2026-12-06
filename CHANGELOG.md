@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+- **Breaking:** VHS 2.0.0 or newer is now required by default (`min_version` defaults to
+  `2.0.0` instead of `0.5.0`).
+- **Breaking:** removed `repo` parameter from `resolve`. The [SVG fork] is based on VHS
+  0.x, which is no longer supported.
+- ttyd is no longer downloaded: VHS 2 runs the terminal itself. If you pin VHS below
+  2.0.0, install ttyd yourself.
+- With VHS 2, `output_path` in `Vhs.run` replaces outputs set in the tape instead of
+  adding to them.
+
 ## [1.1.2] - 2026-05-12
 
 - Bumped dependencies.

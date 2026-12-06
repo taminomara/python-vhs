@@ -42,7 +42,6 @@ def test_system_vhs(tmpdir, auth):
         detected_vhs,
         tmpdir,
         system_vhs,
-        shutil.which("ttyd"),
         shutil.which("ffmpeg"),
     )
 
@@ -52,12 +51,12 @@ def test_system_vhs_unavailable(tmpdir, auth):
     detected_vhs = vhs.resolve(cache_path=tmpdir, env={"PATH": os.defpath}, auth=auth)
     assert detected_vhs._vhs_path == pathlib.Path(tmpdir) / "vhs"
     assert detected_vhs._path.startswith(str(tmpdir))
+    assert not (tmpdir / "ttyd").exists()
 
     _do_vhs_test(
         detected_vhs,
         tmpdir,
         tmpdir / "vhs",
-        tmpdir / "ttyd",
         tmpdir / "ffmpeg",
     )
 
@@ -81,7 +80,6 @@ def _do_vhs_test(
     detected_vhs: vhs.Vhs,
     tmpdir,
     vhs_path,
-    ttyd_path,
     ffmpeg_path,
 ):
     which = "where" if sys.platform == "win32" else "which"
@@ -92,9 +90,6 @@ def _do_vhs_test(
         Type "{which} vhs"
         Enter
         Sleep 500ms
-        Type "{which} ttyd"
-        Enter
-        Sleep 500ms
         Type "{which} ffmpeg"
         Enter
         Sleep 500ms
@@ -103,7 +98,6 @@ def _do_vhs_test(
     )
 
     assert _path_in_res(vhs_path, res)
-    assert _path_in_res(ttyd_path, res)
     assert _path_in_res(ffmpeg_path, res)
 
 
@@ -226,9 +220,7 @@ def test_progress(tmpdir, capsys, auth):
     assert "resolving ffmpeg" in err
     assert "downloading ffmpeg" in err
     assert "processing ffmpeg" in err
-    assert "resolving ttyd" in err
-    assert "downloading ttyd" in err
-    assert "processing ttyd" in err
+    assert "ttyd" not in err
     assert "resolving vhs" in err
     assert "downloading vhs" in err
     assert "processing vhs" in err
