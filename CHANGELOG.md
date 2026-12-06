@@ -2,14 +2,38 @@
 
 ## [Unreleased]
 
-- **Breaking:** VHS 2.0.0 or newer is now required by default (`min_version` defaults to
-  `2.0.0` instead of `0.5.0`).
+- **Breaking:** VHS 2.x is now required (at least 2.0.0 and below 3.0.0) unless `version`,
+  `min_version` or `max_version` say otherwise. It used to be 0.5.0 or newer, with no
+  upper limit.
+- **Breaking:** pre-installed VHS is only used together with pre-installed ffmpeg, if both
+  fit their version requirements. Otherwise, on Linux, both are downloaded.
+- Added `version`, `ffmpeg_version`, `ffmpeg_min_version` and `ffmpeg_max_version`
+  parameters to `resolve`.
 - **Breaking:** removed `repo` parameter from `resolve`. The [SVG fork] is based on VHS
   0.x, which is no longer supported.
 - ttyd is no longer downloaded: VHS 2 runs the terminal itself. If you pin VHS below
   2.0.0, install ttyd yourself.
 - With VHS 2, `output_path` in `Vhs.run` replaces outputs set in the tape instead of
   adding to them.
+- **Breaking:** default cache directory moved from the system temp directory to
+  `$XDG_CACHE_HOME/python-vhs` (`~/.cache/python-vhs` by default).
+- Cache keeps each VHS and ffmpeg version in its own directory. `resolve` uses the newest
+  cached versions that fit before downloading new ones. Caches made by earlier versions of
+  Python-VHS are not reused.
+- Downloads are unpacked inside the cache directory and moved into place atomically. This
+  fixes "Invalid cross-device link" errors when the cache and the system temp directory
+  are on different filesystems.
+- VHS and ffmpeg versions that weren't used for 30 days are removed from the cache, as
+  well as leftovers of interrupted downloads. If you pass `cache_path` or set
+  `$PYTHON_VHS_CACHE_PATH`, make sure the directory is used only by Python-VHS.
+- `resolve` only looks for the cache directory when it needs to download or use cached
+  binaries.
+- `resolve` authenticates GitHub API requests with `$GITHUB_TOKEN` if it's set and `auth`
+  is not given.
+- Fixed error message for `min_version` not being less than `max_version`.
+- Fixed downloads ignoring the `retry` policy.
+- Fixed `resolve` raising `OSError` instead of `VhsError` when the cache directory can't
+  be created.
 
 ## [1.1.2] - 2026-05-12
 
