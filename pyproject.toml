@@ -35,7 +35,7 @@ dev = [
     "ruff==0.17.4",
     "sybil==10.1.0",
     "tox==4.67.13",
-    "tox-uv==1.37.6",
+    "tox-uv==1.37.7",
     { include-group = "type" },
 ]
 # tox's type-runtime env: ty with the runtime deps alone.
