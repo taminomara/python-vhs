@@ -33,9 +33,9 @@ dev = [
     "pytest==9.2.0",
     "pytest-cov==7.1.0",
     "ruff==0.17.6",
-    "sybil==10.1.0",
-    "tox==4.67.15",
-    "tox-uv==1.37.9",
+    "sybil==10.2.0",
+    "tox==4.67.17",
+    "tox-uv==1.37.10",
     { include-group = "type" },
 ]
 # tox's type-runtime env: ty with the runtime deps alone.
@@ -45,7 +45,7 @@ doc = [
     "sphinx==9.2.0",
     "sphinx-autobuild==2025.8.25",
     "sphinx_design==0.8.0",
-    "sybil==10.1.0",
+    "sybil==10.2.0",
 ]
 
 [build-system]
